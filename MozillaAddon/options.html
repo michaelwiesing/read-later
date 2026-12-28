@@ -79,6 +79,12 @@
     Auth credentials are sent as Basic Auth via <code>Authorization: Basic &lt;base64&gt;</code>.
     Example: <code>http://localhost:3003/upload</code>
   </div>
+  <div class="info">
+    <strong>HTTPS servers:</strong> If the server uses a self-signed certificate,
+    open the server URL once in a normal browser tab and accept the certificate
+    (alternatively import it under Settings &rarr; Privacy &amp; Security &rarr; Certificates).
+    Otherwise uploads fail with a network error and the ZIP is saved locally.
+  </div>
   
   <button id="save">Save</button>
   <div id="status" class="success"></div>

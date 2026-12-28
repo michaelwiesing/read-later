@@ -41,8 +41,8 @@ browser.action.onClicked.addListener(async (tab) => {
   if (uploadUrl) {
     // Try to send ZIP to server
     const safeTitle = (article.title || "article").replace(/[^\w\s\-.]/g, "_").slice(0, 60);
-    const uploadSuccess = await uploadZip(zipBytes, uploadUrl, safeTitle, authUser, authPass);
-    if (uploadSuccess) {
+    const result = await uploadZip(zipBytes, uploadUrl, safeTitle, authUser, authPass);
+    if (result.success) {
       // Successfully uploaded - skip local storage
       await browser.notifications.create({
         type: "basic",
@@ -52,7 +52,14 @@ browser.action.onClicked.addListener(async (tab) => {
       });
       return;
     }
-    // Upload failed - fall through to local download
+    // Upload failed - warn with details, then fall back to local download
+    console.warn("Upload failed:", result.details);
+    await browser.notifications.create({
+      type: "basic",
+      iconUrl: browser.runtime.getURL("icons/book.svg"),
+      title: "Upload failed - saved locally",
+      message: `${result.details} The ZIP was saved to your downloads folder instead.`
+    });
   }
 
   // 6) Local storage (fallback or when no upload URL configured)
@@ -73,59 +80,60 @@ browser.action.onClicked.addListener(async (tab) => {
 /* ---------- ZIP Upload ---------- */
 
 async function uploadZip(zipBytes, uploadUrl, articleTitle, authUser, authPass) {
+  let urlWithTitle;
+  const headers = {};
   try {
-    const blob = new Blob([zipBytes], { type: "application/zip" });
-    
     // URL with title as query parameter
-    const urlWithTitle = new URL(uploadUrl);
+    urlWithTitle = new URL(uploadUrl);
     urlWithTitle.searchParams.set('title', articleTitle);
-    
+
     // Build Basic Auth header if credentials provided
-    const headers = {};
     if (authUser && authPass) {
       headers['Authorization'] = 'Basic ' + btoa(authUser + ':' + authPass);
     }
-    
-    // Try multipart/form-data first
+  } catch (error) {
+    return { success: false, details: `Invalid upload configuration: ${error.message}` };
+  }
+
+  const attempts = [];
+
+  // Try multipart/form-data first
+  try {
+    const blob = new Blob([zipBytes], { type: "application/zip" });
     const formData = new FormData();
     formData.append('zip', blob, `${articleTitle}.zip`);
-    
+
     const response = await fetch(urlWithTitle.toString(), {
       method: 'POST',
       headers,
       body: formData
     });
-    
-    if (!response.ok) {
-      throw new Error(`Server responded with ${response.status}`);
+    if (response.ok) {
+      return { success: true };
     }
-    
-    return true;
+    attempts.push(`multipart upload: HTTP ${response.status} ${response.statusText}`.trim());
   } catch (error) {
-    console.error('Upload failed:', error);
-    // Try raw body
-    try {
-      const urlWithTitle = new URL(uploadUrl);
-      urlWithTitle.searchParams.set('title', articleTitle);
-      const headers = {};
-      if (authUser && authPass) {
-        headers['Authorization'] = 'Basic ' + btoa(authUser + ':' + authPass);
-      }
-      const response = await fetch(urlWithTitle.toString(), {
-        method: 'POST',
-        headers: Object.assign(headers, {
-          'Content-Type': 'application/zip'
-        }),
-        body: zipBytes
-      });
-      if (response.ok) {
-        return true;
-      }
-    } catch (error2) {
-      console.error('Raw upload failed:', error2);
-    }
-    return false;
+    attempts.push(`multipart upload: ${error.message}`);
   }
+
+  // Try raw body
+  try {
+    const response = await fetch(urlWithTitle.toString(), {
+      method: 'POST',
+      headers: Object.assign({}, headers, {
+        'Content-Type': 'application/zip'
+      }),
+      body: zipBytes
+    });
+    if (response.ok) {
+      return { success: true };
+    }
+    attempts.push(`raw upload: HTTP ${response.status} ${response.statusText}`.trim());
+  } catch (error) {
+    attempts.push(`raw upload: ${error.message}`);
+  }
+
+  return { success: false, details: attempts.join('; ') };
 }
 
 /* ---------- Collect Images ---------- */
