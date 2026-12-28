@@ -155,7 +155,7 @@ const app = express();
 // req.ip — and therefore the rate limiters — see the real client IP.
 app.set('trust proxy', 1);
 
-const PORT = process.env.PORT || 4400;
+const PORT = process.env.PORT || 3003;
 
 // --- Basic Auth Middleware ---
 const BASIC_AUTH_USERNAME = process.env.BASIC_AUTH_USERNAME;

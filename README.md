@@ -35,7 +35,7 @@ Vorher `Server/.env.example` nach `Server/.env` kopieren und eigene Zugangsdaten
 npm start
 ```
 
-Der Server startet auf Port 4400 (oder dem in `PORT` Umgebungsvariable angegebenen Port) und gibt die lokale IP-Adresse aus.
+Der Server startet auf Port 3003 (oder dem in `PORT` Umgebungsvariable angegebenen Port) und gibt die lokale IP-Adresse aus.
 
 ### Entwicklungsmodus
 
@@ -60,7 +60,7 @@ Der Server erstellt automatisch folgende Verzeichnisse:
 
 ### Server-URL im Addon konfigurieren
 
-Die URL für das Addon lautet: `http://<server-ip>:4400/upload`
+Die URL für das Addon lautet: `http://<server-ip>:3003/upload`
 
 Diese kann in den Addon-Einstellungen (options.html) konfiguriert werden.
 
@@ -86,7 +86,7 @@ Danach in Firefox `about:debugging` öffnen, "Dieser Firefox" wählen und über 
 2. Addon im Firefox Browser installieren
 3. Addon-Einstellungen öffnen und die Server-URL konfigurieren
 4. Artikel im Browser erfassen und an den Server senden
-5. Artikel sind dann unter `http://<server-ip>:4400/ereader/` verfügbar
+5. Artikel sind dann unter `http://<server-ip>:3003/ereader/` verfügbar
 
 ## Projektstruktur
 
@@ -113,7 +113,7 @@ ReadLater/
 GitHub baut aus `Server/` das Image `ghcr.io/michaelwiesing/read-later` (Push auf `main` oder Tag `v*.*.*`).
 
 ```bash
-podman run -d --name read-later -p 4400:4400 --env-file Server/.env \
+podman run -d --name read-later -p 3003:3003 --env-file Server/.env \
   -v readlater-uploads:/app/uploads -v readlater-content:/app/content -v readlater-data:/app/data \
   ghcr.io/michaelwiesing/read-later:latest
 ```
