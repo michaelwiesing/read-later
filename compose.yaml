@@ -1,0 +1,8 @@
+services:
+  read-later:
+    build: .
+    ports: ["127.0.0.1:3003:3003"]
+    volumes: ["data:/app/data"]
+    restart: unless-stopped
+volumes:
+  data:
