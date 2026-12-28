@@ -25,7 +25,8 @@ function basicAuthMiddleware(req, res, next) {
   const encodedCredentials = authHeader.slice(6);
   try {
     const decoded = Buffer.from(encodedCredentials, 'base64').toString('utf8');
-    const [username, password] = decoded.split(':');
+    const [username, ...passwordParts] = decoded.split(':');
+    const password = passwordParts.join(':');
     if (username === BASIC_AUTH_USERNAME && password === BASIC_AUTH_PASSWORD) {
       return next();
     }

@@ -6,6 +6,7 @@
   "license": "GPL-3.0-only",
   "scripts": {
     "start": "node server.js",
+    "test": "node --test",
     "dev": "node --watch server.js"
   },
   "dependencies": {

@@ -45,6 +45,16 @@ npm run dev
 
 Dies startet den Server mit automatischem Neuladen bei Änderungen an den Dateien (verwendet `--watch` Flag). Der Server wird automatisch neu gestartet, sobald Sie Änderungen am Code vornehmen.
 
+## Tests
+
+```bash
+cd Server
+npm ci
+npm test
+```
+
+Die Tests starten den Server in einem temporären Ordner, deine Artikel bleiben unberührt. Auf GitHub laufen sie vor jedem Image-Build.
+
 ## Endpunkte
 
 - **POST `/upload`**: Empfängt eine ZIP-Datei (entweder als multipart/form-data mit Feld `zip` oder als raw `application/zip` Body). Optional kann ein Titel als Query-Parameter angegeben werden: `?title=Meine_Seite`
