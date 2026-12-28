@@ -1,0 +1,5 @@
+node_modules/
+uploads/
+content/
+data/
+.env

@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "ReadLater",
+  "version": "4.0.0",
+  "description": "Extracts the article (Readability), downloads images and saves the HTML and images as a ZIP file. Can optionally be uploaded to a server if configured.",
+  "icons": {
+    "48": "icons/book.svg",
+    "96": "icons/book.svg"
+  },
+  "permissions": ["activeTab", "scripting", "downloads", "storage", "notifications"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_icon": "icons/book.svg",
+    "default_title": "ReadLater"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": false
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": { "id": "ReadLater@wiesing.net", "strict_min_version": "113.0" }
+  }
+}

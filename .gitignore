@@ -1,4 +1,6 @@
 node_modules/
 .env
-data/
+.DS_Store
+MozillaAddon/Readability.js
+*.iml
 .idea/

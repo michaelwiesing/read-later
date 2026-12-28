@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Read Later - Settings</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 600px;
+      margin: 20px;
+      padding: 20px;
+      color: #333;
+    }
+    h1 {
+      font-size: 18px;
+      margin-bottom: 20px;
+      color: #1a1a1a;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    input[type="url"],
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      box-sizing: border-box;
+      margin-bottom: 15px;
+    }
+    input[type="url"]:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #0078d7;
+    }
+    button {
+      background-color: #0078d7;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover {
+      background-color: #005a9e;
+    }
+    .info {
+      font-size: 13px;
+      color: #666;
+      margin-top: 15px;
+      line-height: 1.5;
+    }
+    .success {
+      color: #008000;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Read Later - Settings</h1>
+  
+  <label for="uploadUrl">Server URL for ZIP upload:</label>
+  <input type="url" id="uploadUrl" placeholder="https://your-server.com/upload">
+  
+  <label for="authUser">Auth Username:</label>
+  <input type="text" id="authUser" placeholder="server username">
+  
+  <label for="authPass">Auth Password:</label>
+  <input type="password" id="authPass" placeholder="server password">
+  
+  <div class="info">
+    Leave URL empty to store ZIP locally. <br>
+    If a URL is provided, the ZIP will be uploaded to this endpoint after creation.
+    Auth credentials are sent as Basic Auth via <code>Authorization: Basic &lt;base64&gt;</code>.
+    Example: <code>http://localhost:4400/upload</code>
+  </div>
+  
+  <button id="save">Save</button>
+  <div id="status" class="success"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>
