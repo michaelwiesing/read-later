@@ -1299,5 +1299,34 @@ router.get('/content/*', basicAuthMiddleware, (req, res) => {
   res.status(404).send('Not found');
 });
 
-// Export configure function and router
-module.exports = { router, configure };
+// Export configure function, router, and core reader functions for testing
+module.exports = {
+  router,
+  configure,
+  // HTML processing and pagination
+  extractBody,
+  cleanDoc,
+  splitTopBlocks,
+  imageHeight,
+  estimateBlockHeight,
+  isSplittableText,
+  splitToFit,
+  paginate,
+  splitTallBlock,
+  openTags,
+  findBestSplit,
+  findSafeSplitPosition,
+  // Validation helpers
+  validateSlug,
+  validateId,
+  validatePage,
+  validateLabelName,
+  // Article management
+  titleFromSlug,
+  safeSlugPath,
+  getArticle,
+  listArticles,
+  // Views
+  rewriteImagePaths,
+  safeBackUrl,
+};
