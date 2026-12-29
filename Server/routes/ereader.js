@@ -18,6 +18,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const { BUILD_INFO } = require('./buildInfo');
 
 const router = express.Router();
 
@@ -881,6 +882,7 @@ function page(title, bodyHtml) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="${BUILD_INFO}">
 <title>${esc(title)}</title>
 <style>${CSS}</style>
 </head>

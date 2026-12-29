@@ -147,7 +147,9 @@ test('ReadLater-Server', async (t) => {
     const redirect = await server.request('/ereader/read/Test_Artikel');
     assert.strictEqual(redirect.headers.get('location'), '/ereader/read/Test_Artikel/1');
     const page = await server.request('/ereader/read/Test_Artikel/1');
-    assert.match(await page.text(), /Hallo Leseliste/);
+    const html = await page.text();
+    assert.match(html, /Hallo Leseliste/);
+    assert.match(html, /<meta name="generator" content="ReadLater dev">/);
     assert.strictEqual((await server.request('/content/Test_Artikel/article.html')).status, 200);
   });
 
