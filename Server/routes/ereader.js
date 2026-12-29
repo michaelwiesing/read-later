@@ -18,7 +18,6 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { basicAuthMiddleware } = require('../auth');
 
 const router = express.Router();
 
@@ -1246,8 +1245,9 @@ function rewriteImagePaths(html, slug) {
 }
 
 // Serve static files from content directory (images, etc.)
-router.get('/content/*', basicAuthMiddleware, (req, res) => {
-  const relativePath = req.params[0];
+// Authentication is handled globally in server.js
+router.get('/content/*splat', (req, res) => {
+  const relativePath = req.params.splat.join('/');
   const filepath = path.join(CONFIG.contentDir, relativePath);
 
   // Security: prevent directory traversal and ensure file is within contentDir
