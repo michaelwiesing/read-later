@@ -170,7 +170,10 @@ if (!BASIC_AUTH_USERNAME || !BASIC_AUTH_PASSWORD) {
 // Import authentication middleware from shared module
 const { basicAuthMiddleware } = require('./auth');
 
-// Apply auth middleware to ALL routes
+// Login form, must be reachable without authentication
+app.use('/ereader/login', require('./routes/login'));
+
+// Apply auth middleware to ALL following routes
 app.use(basicAuthMiddleware);
 
 // --- Rate Limiting ---
