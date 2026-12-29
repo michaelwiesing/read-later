@@ -1,5 +1,5 @@
 // Integrationstests: starten den echten Server in einer temporären Kopie,
-// damit uploads/, content/ und data/ im Projekt unberührt bleiben.
+// damit uploads/ und data/ im Projekt unberührt bleiben.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -164,15 +164,15 @@ test('ReadLater-Server', async (t) => {
     assert.strictEqual((await upload(server, 'exe', { 'a.exe': 'x' })).status, 400);
     assert.strictEqual((await upload(server, 'slip', { '../evil.txt': 'x' })).status, 400);
     assert.strictEqual((await server.request('/upload', { method: 'POST' })).status, 400);
-    assert.ok(!fs.existsSync(path.join(server.dir, 'content', 'evil.txt')));
-    assert.ok(!fs.existsSync(path.join(server.dir, 'content', 'slip')));
+    assert.ok(!fs.existsSync(path.join(server.dir, 'data', 'content', 'evil.txt')));
+    assert.ok(!fs.existsSync(path.join(server.dir, 'data', 'content', 'slip')));
   });
 
-  await t.test('Titel kann nicht aus content/ ausbrechen', async () => {
+  await t.test('Titel kann nicht aus data/content/ ausbrechen', async () => {
     const res = await upload(server, encodeURIComponent('../../boese'), ARTICLE);
     const { title } = await res.json();
     assert.ok(!/[\\/]|\.\./.test(title));
-    assert.ok(fs.existsSync(path.join(server.dir, 'content', title)));
+    assert.ok(fs.existsSync(path.join(server.dir, 'data', 'content', title)));
   });
 
   await t.test('ungültige und unbekannte Artikel', async () => {
@@ -192,8 +192,8 @@ test('ReadLater-Server', async (t) => {
     assert.match(await (await server.request('/ereader/labels')).text(), /Technik/);
   });
 
-  await t.test('keine Dateien außerhalb von content/ abrufbar', async () => {
-    const res = await server.request('/ereader/content/..%2Fserver.js');
+  await t.test('keine Dateien außerhalb von data/content/ abrufbar', async () => {
+    const res = await server.request('/ereader/content/..%2F..%2Fserver.js');
     assert.strictEqual(res.status, 403);
   });
 

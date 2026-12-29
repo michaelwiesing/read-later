@@ -16,7 +16,7 @@ RUN printf '{"version":"%s","revision":"%s","built":"%s"}\n' \
   "$APP_VERSION" "$APP_REVISION" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > build-info.json
 
 # Datenverzeichnisse gehören dem vorhandenen nicht-root User "node"
-RUN mkdir -p uploads content data && chown node:node uploads content data
+RUN mkdir -p uploads data/content && chown node:node uploads data data/content
 USER node
 
 EXPOSE 3003

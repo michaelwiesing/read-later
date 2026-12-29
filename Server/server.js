@@ -197,8 +197,8 @@ const generalLimiter = rateLimit({
 });
 
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
-const CONTENT_DIR = path.join(__dirname, 'content');
 const DB_DIR = path.join(__dirname, 'data');
+const CONTENT_DIR = path.join(DB_DIR, 'content');
 const DB_PATH = path.join(DB_DIR, 'readlater.db');
 
 // Create data directory if it doesn't exist
