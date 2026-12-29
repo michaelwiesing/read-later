@@ -100,14 +100,13 @@ test('ReadLater-Server', async (t) => {
     assert.strictEqual(res.status, 401);
   });
 
-  await t.test('E-Reader ohne Anmeldung zeigt das Loginformular', async () => {
+  await t.test('E-Reader ohne Anmeldung: 401 mit Basic-Challenge und Loginformular', async () => {
     const res = await server.request('/ereader/?hide=read', { headers: { authorization: '' } });
-    assert.strictEqual(res.status, 303);
-    const location = res.headers.get('location');
-    assert.strictEqual(location, '/ereader/login?back=%2Fereader%2F%3Fhide%3Dread');
-    const login = await server.request(location, { headers: { authorization: '' } });
-    assert.strictEqual(login.status, 200);
-    assert.match(await login.text(), /name="password"/);
+    assert.strictEqual(res.status, 401);
+    assert.match(res.headers.get('www-authenticate'), /^Basic/);
+    const html = await res.text();
+    assert.match(html, /name="password"/);
+    assert.match(html, /value="\/ereader\/\?hide=read"/);
   });
 
   await t.test('Login setzt ein Cookie, das nur für den E-Reader gilt', async () => {
@@ -132,7 +131,7 @@ test('ReadLater-Server', async (t) => {
     assert.strictEqual((await server.request('/upload', { method: 'POST', headers })).status, 401);
 
     const forged = { authorization: '', cookie: `${headers.cookie}x` };
-    assert.strictEqual((await server.request('/ereader/', { headers: forged })).status, 303);
+    assert.strictEqual((await server.request('/ereader/', { headers: forged })).status, 401);
   });
 
   await t.test('/ leitet zum E-Reader weiter', async () => {

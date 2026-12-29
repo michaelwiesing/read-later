@@ -2,6 +2,7 @@
 // Accepts Basic Auth everywhere and, for the e-reader, a session cookie set by the login form.
 
 const crypto = require('crypto');
+const { loginPage, safeTarget } = require('./routes/loginPage');
 
 const BASIC_AUTH_USERNAME = process.env.BASIC_AUTH_USERNAME;
 const BASIC_AUTH_PASSWORD = process.env.BASIC_AUTH_PASSWORD;
@@ -71,14 +72,19 @@ function basicAuthMiddleware(req, res, next) {
   }
 
   const authHeader = req.headers['authorization'];
-  // E-reader opened without any credentials: show the login form
-  if (!authHeader && isReader && (req.method === 'GET' || req.method === 'HEAD')) {
-    return res.redirect(303, `/ereader/login?back=${encodeURIComponent(req.originalUrl)}`);
-  }
+  // Browsers with Basic Auth show their popup because of WWW-Authenticate. All
+  // others (or after cancelling the popup) see the body: a login form for the e-reader.
+  const deny = (error) => {
+    res.set('WWW-Authenticate', 'Basic realm="Read Later"');
+    if (isReader && (req.method === 'GET' || req.method === 'HEAD')) {
+      res.set('Cache-Control', 'no-store');
+      return res.status(401).send(loginPage(safeTarget(req.originalUrl)));
+    }
+    return res.status(401).json({ error });
+  };
 
   if (!authHeader || !authHeader.startsWith('Basic ')) {
-    res.set('WWW-Authenticate', 'Basic realm="Read Later"');
-    return res.status(401).json({ error: 'Authentication required' });
+    return deny('Authentication required');
   }
 
   const encodedCredentials = authHeader.slice(6);
@@ -93,8 +99,7 @@ function basicAuthMiddleware(req, res, next) {
     // Base64 decode failed
   }
 
-  res.set('WWW-Authenticate', 'Basic realm="Read Later"');
-  return res.status(401).json({ error: 'Invalid credentials' });
+  return deny('Invalid credentials');
 }
 
 module.exports = { basicAuthMiddleware, checkCredentials, setSessionCookie };
